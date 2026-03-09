@@ -33,6 +33,7 @@ const TaskManagerBot = () => {
   };
 
   const processCommand = async (command) => {
+    
     setIsLoading(true);
     try {
       const response = await fetch('http://localhost:8000/message', {

@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from fastapi.concurrency import run_in_threadpool
+
 
 import sys
 from src.agent_service import agent,get_todo_service
@@ -29,7 +31,7 @@ class MessageRequest(BaseModel):
 async def handle_message(req: MessageRequest):
     """Receive a message from the client and forward it to the agent."""
     print(f"DEBUG: Received message: {req.message}\n session {req.session_id}")
-    result = agent(req.message, req.session_id)
+    result: str = await run_in_threadpool(agent, req.message, req.session_id)
     user_db = get_todo_service(req.session_id)
     current_tasks = [t.to_dict() for t in user_db.get_tasks()]
     return {"response": result, "tasks": current_tasks}
